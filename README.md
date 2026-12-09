@@ -67,3 +67,29 @@ sudo systemctl restart linux-monitor
 sudo systemctl status linux-monitor
 sudo journalctl -u linux-monitor -f
 ```
+
+
+## Docker Deployment and Container Security
+
+- Built a Docker image using Eclipse Temurin Java 21.
+- Deployed the Spring Boot application in a Docker container.
+- Configured host-to-container port mapping (8080:8080).
+- Inspected container logs using docker logs.
+- Monitored resource usage using docker stats.
+- Practised container lifecycle management.
+- Created a dedicated non-root Linux user (UID 10001).
+- Configured application execution using Docker's USER instruction.
+- Verified application health through Spring Boot Actuator.
+
+### Docker Commands Practised
+
+- docker build
+- docker run
+- docker ps
+- docker logs
+- docker stats
+- docker exec
+- docker inspect
+- docker stop
+- docker start
+- docker rm
