@@ -237,6 +237,18 @@ docker inspect linux-monitor-container
 
 ## Learning Outcomes
 
+## Project Screenshots
+
+### Docker Services
+![Docker Services](screenshots/docker-services.png)
+
+### API Health Checks
+![API Health Checks](screenshots/api-health-checks.png)
+
+### System Monitoring
+![System Monitoring](screenshots/system-monitor.png)
+
+
 Through this project, I practised:
 
 - Linux system and process administration.
