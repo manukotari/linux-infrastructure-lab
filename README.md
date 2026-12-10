@@ -1,95 +1,263 @@
 # Linux Infrastructure & Application Operations Lab
 
-## Overview
+A hands-on Linux infrastructure project focused on application deployment, containerization, database integration, reverse proxy configuration, monitoring, automation, and incident troubleshooting.
 
-A hands-on infrastructure engineering project focused on
-Linux administration, application deployment, containerization,
-security, monitoring, and troubleshooting.
+The project simulates practical infrastructure operations using Ubuntu Linux, Docker, Spring Boot, PostgreSQL, and Nginx.
+
+## Architecture
+
+```text
+              Client / Browser
+                     |
+                     v
+              Host Port 80
+                     |
+                     v
+              Nginx Reverse Proxy
+                     |
+                     v
+          Spring Boot Application
+                 Port 8080
+                     |
+                     v
+                PostgreSQL
+                 Port 5432
+```
+
+All three services communicate over a dedicated Docker bridge network.
+
+Only Nginx publishes a host port. The application and database remain accessible internally through Docker networking.
 
 ## Technology Stack
 
-- Ubuntu Linux (WSL)
-- Java and Spring Boot
-- PostgreSQL
-- Docker and Docker Compose
-- Nginx
-- Bash
-- Git and GitHub
-
-## Project Modules
-
-1. Linux System Administration
-2. Application Deployment
-3. Docker Containerization
-4. Reverse Proxy Configuration
-5. Database Management
-6. Security and Access Control
-7. Monitoring and Logging
-8. Troubleshooting and Incident Management
-9. Infrastructure Automation
-
-## Project Status
-
-Phase 1: Repository and environment setup.
-
-
-
-## Linux Service Management with systemd
-
-Configured and deployed the Spring Boot application as a Linux system service.
-
-### Tasks Completed
-
-- Created a custom systemd service: `linux-monitor.service`.
-- Managed application lifecycle using `systemctl`.
-- Enabled automatic service startup.
-- Monitored application logs using `journalctl`.
-- Identified and resolved a TCP port 8080 conflict.
-- Verified application health using Spring Boot Actuator.
-
-### Service Details
-
-| Component | Configuration |
+| Technology | Purpose |
 |---|---|
-| Service Name | linux-monitor |
-| Application | Linux Infrastructure Monitor |
-| Java Version | 21 |
-| Port | 8080 |
-| Service Manager | systemd |
-| Status | Active and Running |
+| Ubuntu 24.04 LTS (WSL2) | Linux environment |
+| Java 21 | Application runtime |
+| Spring Boot 3.5.9 | Monitoring application |
+| PostgreSQL 17 | Database |
+| Docker | Containerization |
+| Docker Compose | Multi-container deployment |
+| Nginx | Reverse proxy |
+| Bash | Monitoring automation |
+| Cron | Scheduled monitoring |
+| systemd | Linux service management |
+| Git and GitHub | Version control |
 
-### Useful Commands
+## Implemented Modules
 
-```bash
-sudo systemctl start linux-monitor
-sudo systemctl stop linux-monitor
-sudo systemctl restart linux-monitor
-sudo systemctl status linux-monitor
-sudo journalctl -u linux-monitor -f
+### 1. Linux System Administration
+
+- Practised Linux commands and filesystem navigation.
+- Managed processes using `ps`, `top`, and `kill`.
+- Inspected CPU, memory, disk, and system uptime.
+- Investigated listening ports using `ss`.
+- Managed Linux services using `systemctl`.
+- Analysed system logs using `journalctl`.
+
+### 2. Spring Boot Application
+
+Developed a Linux Infrastructure Monitor application using Java 21 and Spring Boot.
+
+Available API endpoints:
+
+| Endpoint | Description |
+|---|---|
+| `/api/health` | Application health |
+| `/api/info` | Application information |
+| `/api/system` | Operating system and JVM information |
+| `/api/database` | PostgreSQL connectivity |
+
+### 3. Docker Containerization
+
+- Created a custom Dockerfile.
+- Built and deployed the Spring Boot application.
+- Configured a non-root application user with UID 10001.
+- Managed container lifecycle and resource usage.
+- Inspected container processes, logs, and configuration.
+- Practised container failure and recovery scenarios.
+
+### 4. PostgreSQL Integration
+
+- Deployed PostgreSQL using Docker Compose.
+- Configured database credentials through environment variables.
+- Implemented database health checks.
+- Connected Spring Boot to PostgreSQL.
+- Configured persistent storage using Docker volumes.
+- Verified database connectivity through the application API.
+
+### 5. Nginx Reverse Proxy
+
+- Deployed Nginx as a reverse proxy.
+- Forwarded HTTP requests to the Spring Boot application.
+- Configured Docker networking between services.
+- Verified internal service communication.
+- Troubleshot Nginx outages and HTTP 502 responses.
+
+### 6. Bash Monitoring and Cron Automation
+
+Created `scripts/system-monitor.sh` to monitor:
+
+- System uptime.
+- Memory usage.
+- Disk utilization.
+- Docker container availability.
+- Application HTTP health.
+
+The script:
+- Checks disk usage against an 80% threshold.
+- Detects unavailable containers.
+- Checks application HTTP responses.
+- Reports overall infrastructure health.
+- Returns appropriate exit codes.
+
+Configured cron to execute the monitoring script every five minutes and append output to a log file.
+
+### 7. Troubleshooting and Incident Management
+
+Practised controlled failure scenarios and documented findings.
+
+| Incident | Investigation |
+|---|---|
+| Nginx service outage | Container status, logs, and HTTP connectivity |
+| systemd application startup failure | Missing PostgreSQL datasource configuration |
+| Docker port conflict | Identifying and removing conflicting containers |
+| Application unavailable | HTTP health checks and container logs |
+| Application process failure | Process inspection and recovery |
+
+Incident reports are available in the `incidents/` directory.
+
+## Project Structure
+
+```text
+linux-infrastructure-lab/
+├── app/
+│   ├── Dockerfile
+│   ├── pom.xml
+│   └── src/
+├── documentation/
+│   ├── architecture/
+│   ├── linux/
+│   └── troubleshooting/
+├── incidents/
+├── infrastructure/
+│   └── nginx/
+├── scripts/
+│   └── system-monitor.sh
+├── monitoring/
+├── screenshots/
+├── docker-compose.yml
+├── README.md
+└── .gitignore
 ```
 
+## Setup and Deployment
 
-## Docker Deployment and Container Security
+### Prerequisites
 
-- Built a Docker image using Eclipse Temurin Java 21.
-- Deployed the Spring Boot application in a Docker container.
-- Configured host-to-container port mapping (8080:8080).
-- Inspected container logs using docker logs.
-- Monitored resource usage using docker stats.
-- Practised container lifecycle management.
-- Created a dedicated non-root Linux user (UID 10001).
-- Configured application execution using Docker's USER instruction.
-- Verified application health through Spring Boot Actuator.
+- Ubuntu Linux
+- Java 21
+- Maven
+- Docker and Docker Compose
+- Git
 
-### Docker Commands Practised
+### 1. Clone the repository
 
-- docker build
-- docker run
-- docker ps
-- docker logs
-- docker stats
-- docker exec
-- docker inspect
-- docker stop
-- docker start
-- docker rm
+```bash
+git clone https://github.com/manukotari/linux-infrastructure-lab.git
+
+cd linux-infrastructure-lab
+```
+
+### 2. Configure environment variables
+
+Create a `.env` file in the project root:
+
+```env
+POSTGRES_DB=linuxmonitor
+POSTGRES_USER=monitoruser
+POSTGRES_PASSWORD=replace_with_a_strong_password
+```
+
+Keep `.env` private. Never commit database credentials.
+
+### 3. Build the application
+
+```bash
+mvn -f app/pom.xml clean package
+```
+
+### 4. Start the infrastructure
+
+```bash
+docker compose up -d --build
+```
+
+### 5. Verify deployment
+
+```bash
+docker compose ps
+```
+
+Check application health:
+
+```bash
+curl http://localhost/api/health
+```
+
+Check database connectivity:
+
+```bash
+curl http://localhost/api/database
+```
+
+### 6. Stop the infrastructure
+
+```bash
+docker compose down
+```
+
+This preserves the PostgreSQL named volume.
+
+## Useful Docker Commands
+
+```bash
+docker compose ps
+
+docker compose logs -f
+
+docker logs linux-monitor-container
+
+docker stats --no-stream
+
+docker exec -it linux-monitor-container sh
+
+docker inspect linux-monitor-container
+```
+
+## Learning Outcomes
+
+Through this project, I practised:
+
+- Linux system and process administration.
+- Application deployment and service management.
+- Docker containerization and networking.
+- PostgreSQL integration and persistent storage.
+- Nginx reverse proxy configuration.
+- Bash scripting and cron automation.
+- Log analysis and incident troubleshooting.
+- Git-based project documentation.
+
+## Future Improvements
+
+- AWS EC2 deployment.
+- CI/CD pipeline integration.
+- Prometheus and Grafana monitoring.
+- Kubernetes deployment.
+- Centralized log management.
+
+## Repository
+
+GitHub: https://github.com/manukotari/linux-infrastructure-lab
+
+**Project focus:** Linux Administration | Cloud Infrastructure | DevOps | Application Operations
